@@ -6,6 +6,7 @@
   "scripts": {
     "validate": "node scripts/validate-shared.mjs",
     "benchmark:mcp": "node scripts/benchmark-antfly-mcp.mjs",
-    "test:benchmark:mcp": "node --test scripts/benchmark-antfly-mcp.test.mjs"
+    "test:benchmark:mcp": "node --test scripts/benchmark-antfly-mcp.test.mjs",
+    "test": "npm run validate && npm run test:benchmark:mcp"
   }
 }

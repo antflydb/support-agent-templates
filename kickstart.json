@@ -1,0 +1,37 @@
+{
+  "$schema": "./kickstart.schema.json",
+  "schemaVersion": 1,
+  "id": "doc-support",
+  "name": "Antfly Doc Support Kickstart",
+  "version": "0.1.0",
+  "status": "release-candidate",
+  "owner": "Antfly",
+  "outcome": "Build, evaluate, and deploy a grounded documentation support agent powered by Antfly retrieval.",
+  "audience": ["developers", "solutions engineers", "customer support teams"],
+  "goldenPath": {
+    "name": "Next.js and Vercel",
+    "path": "templates/nextjs/README.md",
+    "kind": "companion-reference"
+  },
+  "capabilities": ["document-ingestion", "hybrid-retrieval", "grounded-generation", "public-citations", "support-escalation"],
+  "interfaces": ["web", "http-api", "mcp", "agent-sdk", "workflow"],
+  "security": {
+    "credentialScope": "instance-scoped-read-only",
+    "toolPolicy": "shared/security/read-only-tools.json"
+  },
+  "sample": {
+    "product": "Antfly Docs",
+    "configuration": "examples/antfly-docs/.env.example",
+    "evaluations": "shared/evals/antfly-docs.json"
+  },
+  "validation": {
+    "install": "npm install",
+    "command": "npm test",
+    "releaseGates": "docs/validation.md"
+  },
+  "release": {
+    "targetDate": "2026-09-15",
+    "plan": "docs/launch-plan.md",
+    "license": "Apache-2.0"
+  }
+}

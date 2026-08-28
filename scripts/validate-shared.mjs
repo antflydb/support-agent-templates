@@ -3,6 +3,8 @@ import { dirname, resolve } from "node:path";
 
 const jsonFiles = [
   "package.json",
+  "kickstart.json",
+  "kickstart.schema.json",
   "shared/retrieval/query-request.json",
   "shared/retrieval/semantic-query-request.json",
   "shared/security/read-only-tools.json",
@@ -22,6 +24,40 @@ const jsonFiles = [
 
 for (const file of jsonFiles) {
   JSON.parse(await readFile(file, "utf8"));
+}
+
+const kickstart = JSON.parse(await readFile("kickstart.json", "utf8"));
+if (kickstart.schemaVersion !== 1 || kickstart.id !== "doc-support") {
+  throw new Error("Kickstart manifest must identify the v1 Doc Support contract");
+}
+if (kickstart.status === "stable") {
+  throw new Error("Kickstart cannot be stable before all live launch gates are recorded");
+}
+if (kickstart.goldenPath?.kind !== "companion-reference") {
+  throw new Error("Current golden path must disclose that it is a companion reference");
+}
+for (const path of [
+  kickstart.goldenPath?.path,
+  kickstart.security?.toolPolicy,
+  kickstart.sample?.configuration,
+  kickstart.sample?.evaluations,
+  kickstart.validation?.releaseGates,
+  kickstart.release?.plan,
+]) {
+  if (!path) throw new Error("Kickstart manifest contains an empty required path");
+  await access(path);
+}
+if (kickstart.validation?.command !== "npm test") {
+  throw new Error("Kickstart must expose one canonical npm test command");
+}
+for (const file of [
+  ".github/workflows/ci.yml",
+  "CHANGELOG.md",
+  "SECURITY.md",
+  "docs/kickstart-standard.md",
+  "docs/launch-plan.md",
+]) {
+  await access(file);
 }
 
 const prompt = await readFile("shared/prompts/support-agent.md", "utf8");
@@ -94,7 +130,10 @@ for (const writeTool of [
 const harnesses = [
   "claude-code",
   "claude-agent",
+  "codex",
+  "google-agents",
   "hermes",
+  "openai-agents",
   "pi",
   "n8n",
   "copilot",
@@ -104,6 +143,13 @@ const harnesses = [
 
 for (const harness of harnesses) {
   await access(`templates/${harness}/README.md`);
+}
+
+const integrationIndex = await readFile("templates/README.md", "utf8");
+for (const maturity of ["Stable", "Beta", "Preview"]) {
+  if (!integrationIndex.includes(`**${maturity}:**`)) {
+    throw new Error(`Integration index must define ${maturity} maturity`);
+  }
 }
 
 await access("templates/claude-code/setup-mcp.sh");

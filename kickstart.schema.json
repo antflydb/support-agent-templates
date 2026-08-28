@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://antfly.io/schemas/kickstart.schema.json",
+  "title": "Antfly Kickstart manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "name", "version", "status", "owner", "outcome", "goldenPath", "capabilities", "interfaces", "security", "sample", "validation", "release"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$" },
+    "status": { "enum": ["experimental", "preview", "release-candidate", "stable", "deprecated"] },
+    "owner": { "type": "string", "minLength": 1 },
+    "outcome": { "type": "string", "minLength": 1 },
+    "audience": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "goldenPath": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "path", "kind"],
+      "properties": {
+        "name": { "type": "string" },
+        "path": { "type": "string" },
+        "kind": { "enum": ["in-repository", "companion-reference"] }
+      }
+    },
+    "capabilities": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "interfaces": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "security": {
+      "type": "object",
+      "required": ["credentialScope", "toolPolicy"],
+      "properties": { "credentialScope": { "type": "string" }, "toolPolicy": { "type": "string" } }
+    },
+    "sample": {
+      "type": "object",
+      "required": ["product", "configuration", "evaluations"],
+      "properties": { "product": { "type": "string" }, "configuration": { "type": "string" }, "evaluations": { "type": "string" } }
+    },
+    "validation": {
+      "type": "object",
+      "required": ["install", "command", "releaseGates"],
+      "properties": { "install": { "type": "string" }, "command": { "type": "string" }, "releaseGates": { "type": "string" } }
+    },
+    "release": {
+      "type": "object",
+      "required": ["targetDate", "plan", "license"],
+      "properties": { "targetDate": { "type": "string", "format": "date" }, "plan": { "type": "string" }, "license": { "type": "string" } }
+    }
+  }
+}
